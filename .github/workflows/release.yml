@@ -63,7 +63,7 @@ jobs:
         with:
           node-version: 22
 
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
 
@@ -183,7 +183,7 @@ jobs:
   # 2) Sign, bundle, check, sign for the updater and draft — tauri-release, with signing in code-sign's jobs only.
   release:
     needs: [build, previous-draft]
-    uses: iyulab/tauri-release/.github/workflows/windows.yml@28f0a5f02fe3409e97b2d9f7faab923e2c25faab # main
+    uses: iyulab/tauri-release/.github/workflows/windows.yml@461d4df5fe41be5a78dc088d4a6e6d75b53e08af # main
     permissions:
       id-token: write      # its three signing jobs
       contents: write      # its draft job, only with draft-release
