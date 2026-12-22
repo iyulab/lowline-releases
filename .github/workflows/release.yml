@@ -163,14 +163,32 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # A draft of the same version is replaced; a published one is left alone, and the draft job then fails.
+  # A draft of the same version is replaced; a published one is left alone, and the draft job then fails. The draft's
+  # notes are read here from notes/<version>.md, before the draft they would replace is removed.
   previous-draft:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
+    outputs:
+      notes: ${{ steps.notes.outputs.notes }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: notes
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          DRAFT: ${{ inputs.draft-release }}
+        run: |
+          file="notes/$VERSION.md"
+          if [ ! -s "$file" ]; then
+            [ "$DRAFT" = "true" ] && { echo "a draft needs its notes: $file" >&2; exit 1; }
+            exit 0
+          fi
+          end="notes-$(openssl rand -hex 16)"
+          { echo "notes<<$end"; cat "$file"; echo; echo "$end"; } >> "$GITHUB_OUTPUT"
       - if: ${{ inputs.draft-release }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -199,7 +217,7 @@ jobs:
       draft: ${{ inputs.draft-release }}
       tag: v${{ needs.build.outputs.version }}
       title: Lowline ${{ needs.build.outputs.version }}
-      notes: Lowline ${{ needs.build.outputs.version }} for Windows (x64).
+      notes: ${{ needs.previous-draft.outputs.notes }}
       updater: true
       version: ${{ needs.build.outputs.version }}
       updater-pubkey: ${{ needs.build.outputs.pubkey }}
